@@ -24,9 +24,6 @@ class Simulation:
         self.horizontalLim = 512
         self.verticalLim = 512
 
-        self.borderTopLeft = Vector2d(self.horizontalLim*-1,self.verticalLim*-1)
-        self.borderBottomRight = Vector2d(self.horizontalLim,self.verticalLim)
-
         self.gravityRate = Vector2d(0,0.2)
         self.radius = 4
         self.velConserve = 1
@@ -52,6 +49,9 @@ class Simulation:
         self.emitters.extend(emitters)
 
     def main(self):
+        self.borderTopLeft = Vector2d(self.horizontalLim*-1,self.verticalLim*-1)
+        self.borderBottomRight = Vector2d(self.horizontalLim,self.verticalLim)
+
         # write header for simulation file output
         self.output.write(b"\xFFPARTSIM")
         self.output.write((2).to_bytes(1,'little'))
@@ -105,10 +105,10 @@ class Simulation:
         buffer.extend(self.frame.to_bytes(4,'little'))
         buffer.extend(len(particles).to_bytes(4,'little'))
         for part in particles:
-            buffer.extend(bytearray(struct.pack("f",part.pos.x)))
-            buffer.extend(bytearray(struct.pack("f",part.pos.y)))
-            buffer.extend(bytearray(struct.pack("f",part.vel.x)))
-            buffer.extend(bytearray(struct.pack("f",part.vel.y)))
+            buffer.extend(bytearray(struct.pack("<f",part.pos.x)))
+            buffer.extend(bytearray(struct.pack("<f",part.pos.y)))
+            buffer.extend(bytearray(struct.pack("<f",part.vel.x)))
+            buffer.extend(bytearray(struct.pack("<f",part.vel.y)))
         if write:
             try:
                 self.output.write(buffer)

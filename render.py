@@ -44,17 +44,18 @@ class Renderer:
             raise Exception(f"Invalid file format")
         # read header
         version = int.from_bytes(source.read(1),byteorder="little")
+        if version != 2:
+            print("Incompatible version, expected 2, got",version,file=sys.stderr)
+            return
         self.horizontalLim = int.from_bytes(source.read(4),byteorder="little")
         self.verticalLim = int.from_bytes(source.read(4),byteorder="little")
         self.radius = struct.unpack("<f",source.read(4))[0]
         self.borderType = int.from_bytes(source.read(1),byteorder="little")
         self.velLimit = struct.unpack("<f",source.read(4))[0]
+
         # camZoom is the power of 2 to scale the world by when rendering, so camZoom of 1 means 2x zoom, camZoom of -1 means 0.5x zoom
         self.camZoom = round(math.log2((self.screenVerLim/2)/self.verticalLim),1)
         #self.camZoom = 0
-        if version != 2:
-            print("Incompatible version, expected 2, got",version,file=sys.stderr)
-            return
         self.frame = 0
 
         self.clock = pygame.time.Clock()
@@ -86,6 +87,7 @@ class Renderer:
         frameId = int.from_bytes(frameidb,byteorder='little')
         if frameidb == b"":
             self.rendering = False
+            return None, None
         if frameId != self.frame:
             print(f"File Corrupted: expected frame ID {self.frame}, got {frameId} (at position {source.tell():X})",file=sys.stderr)
             return None, None
@@ -105,7 +107,7 @@ class Renderer:
     def render(self,positions:list[Vector2d],velocities:list[Vector2d]):
         horLim = self.screenHorLim
         verLim = self.screenVerLim
-        r = math.ceil(max(self.radius * 2**self.camZoom,1)*1.1+1)
+        r = math.ceil(max(self.radius * 2**self.camZoom,1)+1)
         d = r*2
         centerPos = self.centerPos
         velLim = self.velLimit

@@ -1,9 +1,9 @@
 {
     "gravity":[0,0.2],
-    "simSize": [512,512],
+    "simSize": [1024,1024],
     "radius":4,
     "damping":0,
-    "elasticity":0.5,
+    "elasticity":0.9,
     "substep":8,
     "velLimit":32,
 
@@ -21,6 +21,13 @@
             "startVel":[1,-10],
             "timeToLive":400,
             "timeToStart":0
+        },
+        {
+            "pos":[0,256],
+            "area":[10,1],
+            "startVel":[0,-10],
+            "timeToLive":10,
+            "timeToStart":1000
         }
     ]
 }
